@@ -8,7 +8,7 @@ app.get("/", (req, res) => {
     res.json({message: "Holaa Mundo!!"})
 })
 
-
+app.use(express.json())
 app.use("/users", userRouter)
 
 const PORT = 3000
