@@ -2,9 +2,33 @@ import pool from "../config/db.js";
 
 const table = "usuarios";
 
-export const findAll = async () => {
-  const res = await pool.query(`SELECT * FROM ${table} ORDER BY id`);
-  return res.rows;
+export const findUser = async (email) => {
+  const query = `SELECT * FROM usuarios WHERE email = $1`;
+  const values = [email];
+
+  const { rows } = await pool.query(query, values);
+
+  if (rows.length === 0) {
+    return null;
+  }
+
+  const { password, ...userSafe } = rows[0];
+
+  return userSafe; //{id: 1, email: "test@test.cl, NO PASSWORD"}
+};
+
+export const verificarCredenciales = async ({ email, password }) => {
+  const query = `SELECT * FROM usuarios WHERE email = $1 AND password = $2`;
+  const values = [email, password];
+
+  const { rows } = await pool.query(query, values);
+
+  if (rows.length === 0) {
+    return null;
+  }
+
+  const { password: passwordDb, ...userSafe } = rows[0];
+  return userSafe;
 };
 
 export const create = async (user) => {
@@ -18,6 +42,4 @@ export const create = async (user) => {
   return rows[0];
 };
 
-/* usuarios ( id SERIAL, email VARCHAR(50) NOT NULL, password
-VARCHAR(60) NOT NULL, rol VARCHAR(25), lenguage VARCHAR(20) );
- */
+
