@@ -10,7 +10,7 @@ const router = express.Router();
 router.get("/usuarios", authMiddleware, async (req, res) => {
   try {
     const user = await findUser(req.user.email);
-    res.status(200).json(user);
+    res.status(200).json([user]);
   } catch (error) {
     res.status(error.code || 500).json({ error: error.message });
   }
@@ -21,7 +21,7 @@ router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
     const token = await login({ email, password });
-    res.status(200).json(token);
+    res.status(200).json({token: token});
   } catch (error) {
     res.status(error.code || 500).json({ error: error.message });
   }

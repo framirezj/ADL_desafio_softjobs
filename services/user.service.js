@@ -28,7 +28,7 @@ export async function login({ email, password }) {
     };
   }
 
-  const token = jwt.sign({ email: user.email }, "super_secret");
+  const token = jwt.sign(user, "super_secret");
 
   return token;
 }
