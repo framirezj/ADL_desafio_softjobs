@@ -4,6 +4,7 @@ import {
   findUser as findUserModel,
 } from "../models/user.model.js";
 import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
 
 export async function findUser(email) {
   const user = await findUserModel(email);
@@ -33,7 +34,17 @@ export async function login({ email, password }) {
 }
 
 export async function create(body) {
-  const user = await createUserModel(body);
-  const { password, ...userSafe } = user;
+
+  const { password, ...rest } = body
+
+  const passwordHashed = await bcrypt.hash(password, 10)
+
+  const user = {
+    ...rest,
+    password: passwordHashed
+  }
+
+  const userDb = await createUserModel(user);
+  const { password: passwordDb, ...userSafe } = userDb;
   return userSafe;
 }
