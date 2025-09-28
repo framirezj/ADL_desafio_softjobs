@@ -12,7 +12,7 @@ export async function findUser(email) {
   if (!user) {
     throw {
       code: 404,
-      message: "Usuario no encontrado"
+      message: "Usuario no encontrado",
     };
   }
   return user;
@@ -24,7 +24,7 @@ export async function login({ email, password }) {
   if (!user) {
     throw {
       code: 401,
-      message: "Credenciales inválidas"
+      message: "Credenciales inválidas",
     };
   }
 
@@ -34,15 +34,21 @@ export async function login({ email, password }) {
 }
 
 export async function create(body) {
+  const { password, ...rest } = body;
 
-  const { password, ...rest } = body
+  if (!body.password || !body.email) {
+    throw {
+      code: 400, //bad request
+      message: "Email y Password no pueden estar vacíos.",
+    };
+  }
 
-  const passwordHashed = await bcrypt.hash(password, 10)
+  const passwordHashed = await bcrypt.hash(password, 10);
 
   const user = {
     ...rest,
-    password: passwordHashed
-  }
+    password: passwordHashed,
+  };
 
   const userDb = await createUserModel(user);
   const { password: passwordDb, ...userSafe } = userDb;

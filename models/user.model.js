@@ -1,4 +1,5 @@
 import pool from "../config/db.js";
+import bcrypt from "bcryptjs";
 
 const table = "usuarios";
 
@@ -18,12 +19,20 @@ export const findUser = async (email) => {
 };
 
 export const verificarCredenciales = async ({ email, password }) => {
-  const query = `SELECT * FROM usuarios WHERE email = $1 AND password = $2`;
-  const values = [email, password];
+  const query = `SELECT * FROM usuarios WHERE email = $1`;
+  const values = [email];
 
   const { rows } = await pool.query(query, values);
 
   if (rows.length === 0) {
+    return null;
+  }
+
+  const user = rows[0]
+
+  const passwordValida = await bcrypt.compare(password, user.password)
+
+  if (!passwordValida) {
     return null;
   }
 

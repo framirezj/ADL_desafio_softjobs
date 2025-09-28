@@ -29,8 +29,12 @@ router.post("/login", async (req, res) => {
 
 /* registro de usuarios */
 router.post("/usuarios", async (req, res) => {
-  console.log(req.body);
+  try {
   res.status(201).json(await create(req.body));
+  } catch (error) {
+    res.status(error.code || 500).json({ error: error.message });
+  }
+  
 });
 
 export default router;
